@@ -1,0 +1,107 @@
+<h1><%= @campaign.title %></h1>
+<p><%= @campaign.notes %></p>
+
+<nav>
+  <%= link_to "Back to Campaigns", campaigns_path %> |
+  <%= link_to "Ingestion Runs", campaign_ingestion_runs_path(@campaign) %> |
+  <%= link_to "Resque Dashboard", "/resque", target: "_blank", rel: "noopener" %>
+</nav>
+
+<% if @show_storage_warning %>
+  <section style="margin-top: 1rem; padding: 0.75rem; border: 1px solid #b45309; background: #fef3c7;">
+    <strong>Storage Warning:</strong>
+    Ingestion artifacts are using <%= format_bytes(@storage_usage_bytes) %>, above the 80 GB warning threshold.
+  </section>
+<% end %>
+
+<section style="margin-top: 1rem;">
+  <h2>Upload Source PDF</h2>
+  <%= form_with scope: :source_document, url: campaign_source_documents_path(@campaign), multipart: true do |form| %>
+    <div>
+      <%= form.label :document, "Campaign PDF" %><br>
+      <%= form.file_field :document, accept: "application/pdf", required: true %>
+    </div>
+    <div>
+      <%= form.submit "Upload + Ingest" %>
+    </div>
+  <% end %>
+</section>
+
+<section style="margin-top: 1rem;">
+  <h2>Documents</h2>
+  <% if @source_documents.any? %>
+    <table>
+      <thead>
+        <tr>
+          <th>Filename</th>
+          <th>Status</th>
+          <th>Pages</th>
+          <th>OCR Used</th>
+          <th>Latest Run</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @source_documents.each do |document| %>
+          <% latest_run = document.latest_ingestion_run %>
+          <tr>
+            <td><%= document.filename %></td>
+            <td><%= document.status %></td>
+            <td><%= document.page_count || "-" %></td>
+            <td><%= document.ocr_used ? "Yes" : "No" %></td>
+            <td>
+              <% if latest_run %>
+                <%= link_to "Run ##{latest_run.id} (#{latest_run.status})", campaign_ingestion_run_path(@campaign, latest_run) %>
+              <% else %>
+                -
+              <% end %>
+            </td>
+            <td>
+              <% if latest_run&.failed? %>
+                <%= button_to "Retry Failed Run", retry_failed_campaign_source_document_path(@campaign, document), method: :post %>
+              <% else %>
+                -
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No uploaded documents yet.</p>
+  <% end %>
+</section>
+
+<section style="margin-top: 1rem;">
+  <h2>Recent Ingestion Runs</h2>
+  <% if @ingestion_runs.any? %>
+    <table>
+      <thead>
+        <tr>
+          <th>Run ID</th>
+          <th>Document</th>
+          <th>Status</th>
+          <th>Duration</th>
+          <th>OCR</th>
+          <th>Bytes</th>
+          <th>Failure Stage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @ingestion_runs.first(20).each do |run| %>
+          <tr>
+            <td><%= link_to run.id, campaign_ingestion_run_path(@campaign, run) %></td>
+            <td><%= run.source_document.filename %></td>
+            <td><%= run.status %></td>
+            <td><%= format_duration(run.duration_seconds) %></td>
+            <td><%= run.ocr_used ? "Yes" : "No" %></td>
+            <td><%= format_bytes(run.artifact_bytes_total) %></td>
+            <td><%= run.failure_stage || "-" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No ingestion runs yet.</p>
+  <% end %>
+</section>

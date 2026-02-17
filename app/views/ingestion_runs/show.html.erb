@@ -1,0 +1,81 @@
+<h1>Ingestion Run #<%= @ingestion_run.id %></h1>
+<p>
+  <%= link_to "Back to Campaign", campaign_path(@campaign) %> |
+  <%= link_to "All Runs", campaign_ingestion_runs_path(@campaign) %>
+</p>
+
+<section>
+  <h2>Run Summary</h2>
+  <ul>
+    <li><strong>Status:</strong> <%= @ingestion_run.status %></li>
+    <li><strong>Source Document:</strong> <%= @ingestion_run.source_document.filename %></li>
+    <li><strong>Duration:</strong> <%= format_duration(@ingestion_run.duration_seconds) %></li>
+    <li><strong>Page Count:</strong> <%= @ingestion_run.page_count || "-" %></li>
+    <li><strong>Text Density:</strong> <%= @ingestion_run.text_density_score || "-" %></li>
+    <li><strong>OCR Used:</strong> <%= @ingestion_run.ocr_used ? "Yes" : "No" %></li>
+    <li><strong>Artifact Storage:</strong> <%= format_bytes(@ingestion_run.artifact_bytes_total) %></li>
+    <li><strong>Failure Stage:</strong> <%= @ingestion_run.failure_stage || "-" %></li>
+    <li><strong>Failure Reason:</strong> <%= @ingestion_run.failure_reason || "-" %></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Failure Bundle</h2>
+  <p>
+    <%= link_to "Download Redacted Failure Bundle (JSON)",
+      download_failure_bundle_campaign_ingestion_run_path(@campaign, @ingestion_run) %>
+  </p>
+</section>
+
+<section>
+  <h2>Artifacts</h2>
+  <% if @artifacts_by_stage.any? %>
+    <% @artifacts_by_stage.each do |stage, artifacts| %>
+      <h3><%= stage %></h3>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Kind</th>
+            <th>Created</th>
+            <th>Size</th>
+            <th>Checksum</th>
+            <th>Redacted</th>
+            <th>Markers</th>
+            <th>File</th>
+            <th>Preview</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% artifacts.each do |artifact| %>
+            <tr>
+              <td><%= artifact.id %></td>
+              <td><%= artifact.artifact_kind %></td>
+              <td><%= artifact.created_at %></td>
+              <td><%= format_bytes(artifact.size_bytes) %></td>
+              <td><code><%= artifact.checksum.first(12) %>...</code></td>
+              <td><%= artifact.redacted ? "Yes" : "No" %></td>
+              <td><%= artifact.redaction_metadata["markers"].to_json %></td>
+              <td>
+                <% if artifact.artifact_file.attached? %>
+                  <%= link_to "Open", rails_blob_path(artifact.artifact_file, disposition: "inline") %>
+                <% else %>
+                  -
+                <% end %>
+              </td>
+              <td>
+                <% if artifact.artifact_file.attached? && artifact.content_type.to_s.start_with?("image/") %>
+                  <%= image_tag rails_blob_path(artifact.artifact_file, disposition: "inline"), style: "max-width: 220px; height: auto;" %>
+                <% else %>
+                  -
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% else %>
+    <p>No artifacts recorded for this run.</p>
+  <% end %>
+</section>

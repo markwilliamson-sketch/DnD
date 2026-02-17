@@ -1,0 +1,34 @@
+<h1>DnD Campaigns</h1>
+
+<section>
+  <h2>Create Campaign</h2>
+  <%= form_with model: @campaign, url: campaigns_path do |form| %>
+    <div>
+      <%= form.label :title %><br>
+      <%= form.text_field :title, required: true %>
+    </div>
+    <div>
+      <%= form.label :notes %><br>
+      <%= form.text_area :notes, rows: 4 %>
+    </div>
+    <div>
+      <%= form.submit "Create Campaign" %>
+    </div>
+  <% end %>
+</section>
+
+<section>
+  <h2>Existing Campaigns</h2>
+  <% if @campaigns.any? %>
+    <ul>
+      <% @campaigns.each do |campaign| %>
+        <li>
+          <%= link_to campaign.title, campaign_path(campaign) %>
+          (<%= campaign.status %>)
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>No campaigns yet.</p>
+  <% end %>
+</section>

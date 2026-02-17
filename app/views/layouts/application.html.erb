@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>DnD</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  </head>
+
+  <body>
+    <% if notice.present? %>
+      <p style="padding: 0.5rem; background: #dcfce7; border: 1px solid #22c55e;"><%= notice %></p>
+    <% end %>
+    <% if alert.present? %>
+      <p style="padding: 0.5rem; background: #fee2e2; border: 1px solid #ef4444;"><%= alert %></p>
+    <% end %>
+    <% unless openai_configured? %>
+      <p style="padding: 0.5rem; background: #ffedd5; border: 1px solid #f97316;">
+        OPENAI_API_KEY is not configured. Set it before running generation.
+      </p>
+    <% end %>
+    <%= yield %>
+  </body>
+</html>

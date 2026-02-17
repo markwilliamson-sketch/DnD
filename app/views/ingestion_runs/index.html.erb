@@ -1,0 +1,31 @@
+<h1>Ingestion Runs for <%= @campaign.title %></h1>
+<p><%= link_to "Back to Campaign", campaign_path(@campaign) %></p>
+
+<% if @ingestion_runs.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th>Run ID</th>
+        <th>Document</th>
+        <th>Status</th>
+        <th>Started</th>
+        <th>Finished</th>
+        <th>Bytes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @ingestion_runs.each do |run| %>
+        <tr>
+          <td><%= link_to run.id, campaign_ingestion_run_path(@campaign, run) %></td>
+          <td><%= run.source_document.filename %></td>
+          <td><%= run.status %></td>
+          <td><%= run.started_at || "-" %></td>
+          <td><%= run.finished_at || "-" %></td>
+          <td><%= format_bytes(run.artifact_bytes_total) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No ingestion runs yet.</p>
+<% end %>
